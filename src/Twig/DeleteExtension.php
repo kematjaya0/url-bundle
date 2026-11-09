@@ -25,7 +25,7 @@ class DeleteExtension extends UrlExtension
         private readonly CsrfTokenManagerInterface $tokenGenerator,
         AuthorizationCheckerInterface $security,
         UrlGeneratorInterface $urlGenerator,
-        CredentialStorageInterface $credentialStorage
+        CredentialStorageInterface $credentialStorage,
     ) {
         parent::__construct($security, $urlGenerator, $credentialStorage);
     }

@@ -20,7 +20,8 @@ class AccessControlType extends AbstractType
     public function __construct(
         private readonly AccessControlTransformer $accessControlTransformer,
         private readonly URLRepositoryInterface $URLRepository,
-    ) {}
+    ) {
+    }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {

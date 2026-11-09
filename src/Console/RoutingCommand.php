@@ -24,7 +24,7 @@ class RoutingCommand extends Command
         private readonly RoutingSourceInterface $routingSource,
         private readonly RoutingFactoryInterface $routingFactory,
         private readonly RoleHierarchyInterface $roleHierarchy,
-        ?string $name = null
+        ?string $name = null,
     ) {
         parent::__construct($name ?? 'url:configure');
     }
@@ -51,7 +51,7 @@ class RoutingCommand extends Command
         }
 
         $io->success(
-            sprintf("success update %s route in file: %s", $updated, $this->routingSource->getPath())
+            sprintf("success update %s route in file: %s", $updated, $this->routingSource->getPath()),
         );
 
         return self::SUCCESS;

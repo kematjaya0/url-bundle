@@ -12,7 +12,9 @@ use Symfony\Component\Form\DataTransformerInterface;
  */
 class AccessControlTransformer implements DataTransformerInterface
 {
-    public function __construct(private readonly RoutingSourceInterface $routingSource) {}
+    public function __construct(private readonly RoutingSourceInterface $routingSource)
+    {
+    }
 
     public function reverseTransform(mixed $value): mixed
     {
@@ -51,7 +53,7 @@ class AccessControlTransformer implements DataTransformerInterface
                 continue;
             }
 
-            $routers[$route] = array_values(array_filter($routers[$route], fn($row): bool => $row !== $role));
+            $routers[$route] = array_values(array_filter($routers[$route], fn ($row): bool => $row !== $role));
         }
 
         return $routers;

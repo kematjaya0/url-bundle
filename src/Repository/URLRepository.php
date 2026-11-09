@@ -15,15 +15,16 @@ use Kematjaya\URLBundle\Source\RoutingSourceInterface;
  */
 class URLRepository implements URLRepositoryInterface
 {
-    public function __construct(private readonly RoutingSourceInterface $routingSource) {}
+    public function __construct(private readonly RoutingSourceInterface $routingSource)
+    {
+    }
 
     public function findAll(string $role): array
     {
         $routers = $this->routingSource->getAll();
         $groups = $this->getIndexRoutes($routers);
-        $values = $this->groupingRoutes($routers, $groups, $role);
 
-        return $values;
+        return $this->groupingRoutes($routers, $groups, $role);
     }
 
     public function save(array $routers): void
@@ -36,7 +37,7 @@ class URLRepository implements URLRepositoryInterface
      */
     protected function getIndexRoutes(array $routers): array
     {
-        return array_filter($routers, fn($row): int|false => preg_match("/index\z/i", $row), ARRAY_FILTER_USE_KEY);
+        return array_filter($routers, fn ($row): int|false => preg_match("/index\z/i", $row), ARRAY_FILTER_USE_KEY);
     }
 
 
@@ -47,10 +48,10 @@ class URLRepository implements URLRepositoryInterface
             $name = str_replace("_index", '', $k);
             $values[$name] = $this->checkRole(
                 $this->filtering($k, $routers, $groups),
-                $role
+                $role,
             );
         }
-        $values = array_filter($values, fn(array $value): bool => !empty($value));
+        $values = array_filter($values, fn (array $value): bool => !empty($value));
 
         $containtOther = $this->findContainingOthers($values);
         foreach ($containtOther as $k => $containt) {
