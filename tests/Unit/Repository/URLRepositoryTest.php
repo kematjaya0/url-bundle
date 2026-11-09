@@ -50,8 +50,22 @@ class URLRepositoryTest extends TestCase
     {
         $source = new ArrayRoutingSource();
 
-        (new URLRepository($source))->save(['item_index' => ['ROLE_A']]);
+        new URLRepository($source)->save(['item_index' => ['ROLE_A']]);
 
         $this->assertSame(['item_index' => ['ROLE_A']], $source->getAll());
+    }
+
+    public function testFindAllWithSubgroups(): void
+    {
+        $repository = new URLRepository(new ArrayRoutingSource([
+            'admin_index' => ['ROLE_A'],
+            'admin_sub_index' => ['ROLE_A'],
+            'admin_sub_edit' => ['ROLE_A'],
+        ]));
+
+        $res = $repository->findAll('ROLE_A');
+        $this->assertIsArray($res);
+        $this->assertArrayHasKey('admin', $res);
+        $this->assertArrayHasKey('admin_sub', $res);
     }
 }

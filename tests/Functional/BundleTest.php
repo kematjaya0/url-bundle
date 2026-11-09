@@ -23,7 +23,7 @@ class BundleTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        (new Filesystem())->remove(static::getContainer()->get(RoutingSourceInterface::class)->getPath());
+        new Filesystem()->remove(static::getContainer()->get(RoutingSourceInterface::class)->getPath());
     }
 
     public function testServicesAreRegistered(): void
@@ -37,7 +37,7 @@ class BundleTest extends KernelTestCase
 
     public function testConfigureCommandDumpsRoutesUnderBasePath(): void
     {
-        $tester = new CommandTester((new Application(self::$kernel))->find('url:configure'));
+        $tester = new CommandTester(new Application(self::$kernel)->find('url:configure'));
         $tester->setInputs(['/admin']);
 
         $this->assertSame(0, $tester->execute([]));

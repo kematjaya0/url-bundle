@@ -19,7 +19,7 @@ class YamlRoutingSourceTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->dir);
+        new Filesystem()->remove($this->dir);
     }
 
     private function createSource(): YamlRoutingSource
@@ -44,7 +44,7 @@ class YamlRoutingSourceTest extends TestCase
 
     public function testDumpMergesWithExistingRoutesAndDropsRoleUser(): void
     {
-        (new Filesystem())->dumpFile($this->dir . '/url.yaml', Yaml::dump(['old_route' => ['ROLE_A']]));
+        new Filesystem()->dumpFile($this->dir . '/url.yaml', Yaml::dump(['old_route' => ['ROLE_A']]));
         $source = $this->createSource();
 
         $count = $source->dump(['new_route' => ['ROLE_USER', 'ROLE_B']]);
@@ -69,7 +69,7 @@ class YamlRoutingSourceTest extends TestCase
     public function testFileWithoutMappingIsTreatedAsEmpty(): void
     {
         $source = $this->createSource();
-        (new Filesystem())->dumpFile($source->getPath(), 'bukan mapping');
+        new Filesystem()->dumpFile($source->getPath(), 'bukan mapping');
 
         $this->assertSame([], $source->getAll());
         $this->assertSame(1, $source->dump(['item_index' => ['ROLE_A']]));

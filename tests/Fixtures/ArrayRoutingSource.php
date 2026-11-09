@@ -9,7 +9,9 @@ use Kematjaya\URLBundle\Source\RoutingSourceInterface;
  */
 class ArrayRoutingSource implements RoutingSourceInterface
 {
-    public function __construct(public array $routes = []) {}
+    public function __construct(public array $routes = [])
+    {
+    }
 
     public function getPath(): string
     {

@@ -9,12 +9,12 @@ class CollectionCredentialStorageTest extends TestCase
 {
     public function testUnknownRouteIsAllowed(): void
     {
-        $this->assertTrue((new CollectionCredentialStorage())->getAccess('any_route'));
+        $this->assertTrue(new CollectionCredentialStorage()->getAccess('any_route'));
     }
 
     public function testStoredAccessIsReturned(): void
     {
-        $storage = (new CollectionCredentialStorage())->setAccess('item_edit', false);
+        $storage = new CollectionCredentialStorage()->setAccess('item_edit', false);
 
         $this->assertFalse($storage->getAccess('item_edit'));
         $this->assertCount(1, $storage->getAccesses());

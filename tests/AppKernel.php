@@ -55,10 +55,8 @@ class AppKernel extends Kernel
             'csrf_protection' => true,
             'php_errors' => ['log' => true],
         ];
-        if (Kernel::VERSION_ID >= 60400) {
-            $framework['handle_all_throwables'] = true;
-            $framework['session'] += ['cookie_secure' => 'auto', 'cookie_samesite' => 'lax'];
-        }
+        $framework['handle_all_throwables'] = true;
+        $framework['session'] += ['cookie_secure' => 'auto', 'cookie_samesite' => 'lax'];
         $container->extension('framework', $framework);
 
         $security = [

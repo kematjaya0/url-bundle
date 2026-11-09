@@ -37,7 +37,7 @@ class RoutingFactoryTest extends TestCase
             new ParameterBag(['url' => ['whitelist' => $whitelist]]),
             $router,
             $this->tokenStorage,
-            new ArrayRoutingSource($settings)
+            new ArrayRoutingSource($settings),
         );
 
         return null === $basePath ? $factory : $factory->setBasePath($basePath);
@@ -107,5 +107,47 @@ class RoutingFactoryTest extends TestCase
         $routes = $this->createFactory(['admin_item_edit' => null])->buildInRoles();
 
         $this->assertFalse($routes['admin_item_edit']);
+    }
+
+    public function testBuildInRolesWithoutToken(): void
+    {
+        $factory = $this->createFactory();
+        $routes = $factory->buildInRoles();
+        $this->assertCount(3, $routes);
+    }
+
+    public function testBuildInRolesWithNonInterfaceUser(): void
+    {
+        $token = $this->createMock(\Symfony\Component\Security\Core\Authentication\Token\TokenInterface::class);
+        $token->method('getUser')->willReturn(null);
+        $this->tokenStorage->setToken($token);
+
+        $factory = $this->createFactory();
+        $routes = $factory->buildInRoles();
+        $this->assertNotEmpty($routes);
+    }
+
+    public function testBuildWithNullBasePath(): void
+    {
+        $collection = new RouteCollection();
+        $collection->add('test_route', new Route('/test'));
+        $router = $this->createMock(RouterInterface::class);
+        $router->method('getRouteCollection')->willReturn($collection);
+
+        $factory = new class (
+            new ParameterBag(['url' => ['whitelist' => []]]),
+            $router,
+            $this->tokenStorage,
+            new ArrayRoutingSource(),
+        ) extends RoutingFactory {
+            public function getBasePath(): ?string
+            {
+                return null;
+            }
+        };
+
+        $routes = $factory->build();
+        $this->assertArrayHasKey('test_route', $routes);
+        $this->assertFalse($routes['test_route']);
     }
 }

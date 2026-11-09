@@ -51,6 +51,20 @@ class AccessControlTransformerTest extends TestCase
 
     public function testTransformReturnsValue(): void
     {
-        $this->assertSame(['x'], (new AccessControlTransformer(new ArrayRoutingSource()))->transform(['x']));
+        $this->assertSame(['x'], new AccessControlTransformer(new ArrayRoutingSource())->transform(['x']));
+    }
+
+    public function testReverseTransformWhenAlreadyGranted(): void
+    {
+        $transformer = new AccessControlTransformer(new ArrayRoutingSource([
+            'item_index' => ['ROLE_A'],
+        ]));
+
+        $routes = $transformer->reverseTransform([
+            'role' => 'ROLE_A',
+            'item' => [['item_index' => true]],
+        ]);
+
+        $this->assertSame(['ROLE_A'], $routes['item_index']);
     }
 }

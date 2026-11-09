@@ -31,7 +31,7 @@ class UrlExtensionTest extends TestCase
     private function createUrlGenerator(): UrlGeneratorInterface
     {
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturnCallback(fn(string $name, array $params = []): string => '/' . $name . ($params ? '?' . http_build_query($params) : ''));
+        $urlGenerator->method('generate')->willReturnCallback(fn (string $name, array $params = []): string => '/' . $name . ($params ? '?' . http_build_query($params) : ''));
 
         return $urlGenerator;
     }
@@ -105,5 +105,62 @@ class UrlExtensionTest extends TestCase
         $this->assertStringContainsString('name="_method" value="DELETE"', $html);
         $this->assertStringContainsString('name="_token" value="abc"', $html);
         $this->assertStringContainsString("confirm('delete_confirm_?')", $html);
+    }
+
+    public function testGetFunctions(): void
+    {
+        $ext = $this->createExtension();
+        $funcs = $ext->getFunctions();
+        $this->assertCount(2, $funcs);
+        $this->assertSame('link_to', $funcs[0]->getName());
+        $this->assertSame('submit_tag', $funcs[1]->getName());
+    }
+
+    public function testDeleteExtensionGetFunctions(): void
+    {
+        $tokenManager = $this->createMock(CsrfTokenManagerInterface::class);
+        $translator = $this->createMock(TranslatorInterface::class);
+        $ext = new DeleteExtension($translator, $tokenManager, $this->authorizationChecker, $this->createUrlGenerator(), $this->storage);
+        $funcs = $ext->getFunctions();
+        $this->assertCount(1, $funcs);
+        $this->assertSame('delete_tag', $funcs[0]->getName());
+
+        $this->storage->setAccess('item_delete', false);
+        $this->assertNull($ext->deleteTag('tok', 'item_delete'));
+    }
+
+    public function testGetters(): void
+    {
+        $ext = new class ($this->authorizationChecker, $this->createUrlGenerator(), $this->storage) extends UrlExtension {
+            public function exposeSecurity(): AuthorizationCheckerInterface
+            {
+                return $this->getSecurity();
+            }
+
+            public function exposeStorage(): \Kematjaya\URLBundle\Storage\CredentialStorageInterface
+            {
+                return $this->getCredentialStorage();
+            }
+        };
+        $this->assertSame($this->authorizationChecker, $ext->exposeSecurity());
+        $this->assertSame($this->storage, $ext->exposeStorage());
+    }
+
+    public function testLinkToRelative(): void
+    {
+        $html = $this->createExtension()->linkTo('item_edit', ['id' => 1], [], [], true);
+        $this->assertStringContainsString('href="/item_edit?id=1"', $html);
+    }
+
+    public function testDeleteTagRelative(): void
+    {
+        $tokenManager = $this->createMock(CsrfTokenManagerInterface::class);
+        $tokenManager->method('getToken')->with('tok')->willReturn(new CsrfToken('tok', 'val'));
+        $translator = $this->createMock(TranslatorInterface::class);
+        $translator->method('trans')->willReturnArgument(0);
+        $extension = new DeleteExtension($translator, $tokenManager, $this->authorizationChecker, $this->createUrlGenerator(), $this->storage);
+
+        $html = $extension->deleteTag('tok', 'item_delete', [], [], [], [], true);
+        $this->assertStringContainsString('action="/item_delete"', $html);
     }
 }

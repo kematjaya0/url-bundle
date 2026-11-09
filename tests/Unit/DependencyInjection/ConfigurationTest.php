@@ -10,7 +10,7 @@ class ConfigurationTest extends TestCase
 {
     public function testDefaults(): void
     {
-        $config = (new Processor())->processConfiguration(new Configuration(), []);
+        $config = new Processor()->processConfiguration(new Configuration(), []);
 
         $this->assertSame('%kernel.project_dir%/resources', $config['resources_dir']);
         $this->assertSame('url.yaml', $config['resources_file']);

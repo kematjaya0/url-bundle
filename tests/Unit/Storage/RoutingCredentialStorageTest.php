@@ -18,7 +18,7 @@ class RoutingCredentialStorageTest extends TestCase
             ->method('buildInRoles')
             ->willReturnOnConsecutiveCalls(
                 new ArrayCollection(['item_edit' => true]),
-                new ArrayCollection(['item_edit' => false])
+                new ArrayCollection(['item_edit' => false]),
             );
 
         $storage = new RoutingCredentialStorage($factory, '/admin');
@@ -39,7 +39,7 @@ class RoutingCredentialStorageTest extends TestCase
         $factory = $this->createMock(RoutingFactoryInterface::class);
         $factory->method('buildInRoles')->willReturn(new ArrayCollection(['item_edit' => true]));
 
-        $storage = (new RoutingCredentialStorage($factory))->setAccess('item_edit', false);
+        $storage = new RoutingCredentialStorage($factory)->setAccess('item_edit', false);
 
         $this->assertFalse($storage->getAccess('item_edit'));
     }
