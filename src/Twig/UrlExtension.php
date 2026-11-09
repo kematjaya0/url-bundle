@@ -28,8 +28,9 @@ class UrlExtension extends AbstractExtension
     public function __construct(
         private readonly AuthorizationCheckerInterface $security,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly CredentialStorageInterface $credentialStorage
-    ) {}
+        private readonly CredentialStorageInterface $credentialStorage,
+    ) {
+    }
 
     public function getFunctions(): array
     {
@@ -125,9 +126,6 @@ class UrlExtension extends AbstractExtension
         return $this->credentialStorage;
     }
 
-    /**
-     * @return Security
-     */
     protected function getSecurity(): AuthorizationCheckerInterface
     {
         return $this->security;

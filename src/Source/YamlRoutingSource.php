@@ -2,6 +2,7 @@
 
 namespace Kematjaya\URLBundle\Source;
 
+use Exception;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
@@ -30,7 +31,7 @@ class YamlRoutingSource implements RoutingSourceInterface
     public function getAll(): array
     {
         // runs on every request: never write here, a missing file means no settings
-        if (!(new Filesystem())->exists($this->getPath())) {
+        if (!new Filesystem()->exists($this->getPath())) {
             return [];
         }
 
@@ -41,7 +42,6 @@ class YamlRoutingSource implements RoutingSourceInterface
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function dump(array $routers): int
@@ -53,7 +53,6 @@ class YamlRoutingSource implements RoutingSourceInterface
         }
 
         $updateRouters = array_map(function (array $roles): array {
-            $roles = (array) $roles;
             $key = array_search('ROLE_USER', $roles);
             if (false !== $key) {
                 unset($roles[$key]);

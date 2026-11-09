@@ -16,6 +16,9 @@ use Doctrine\Common\Collections\Collection;
  */
 class CollectionCredentialStorage implements CredentialStorageInterface
 {
+    /**
+     * @var Collection<string, bool>
+     */
     private readonly Collection $access;
 
     public function __construct()
@@ -30,7 +33,7 @@ class CollectionCredentialStorage implements CredentialStorageInterface
             return true;
         }
 
-        return $this->access->offsetGet($routeName);
+        return (bool) $this->access->offsetGet($routeName);
     }
 
     public function getAccesses(): Collection
@@ -40,7 +43,7 @@ class CollectionCredentialStorage implements CredentialStorageInterface
 
     public function setAccess(string $routeName, bool $access): CredentialStorageInterface
     {
-        $this->access->offsetSet($routeName, $access);
+        $this->access->set($routeName, $access);
 
         return $this;
     }

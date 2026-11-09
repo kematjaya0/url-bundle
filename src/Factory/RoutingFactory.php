@@ -24,7 +24,7 @@ class RoutingFactory extends AbstractRoutingFactory
         ParameterBagInterface $bag,
         private readonly RouterInterface $router,
         private readonly TokenStorageInterface $tokenStorage,
-        private readonly RoutingSourceInterface $routingSource
+        private readonly RoutingSourceInterface $routingSource,
     ) {
         $this->configs = $bag->get("url");
         $this->setBasePath('/');
@@ -42,6 +42,7 @@ class RoutingFactory extends AbstractRoutingFactory
 
     public function build(): Collection
     {
+        /** @var ArrayCollection<string, bool> $routes */
         $routes = new ArrayCollection();
         $whitelists = $this->configs["whitelist"];
         foreach ($this->getAll() as $name => $route) {
