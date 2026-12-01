@@ -59,6 +59,9 @@ class AppKernel extends Kernel
             $framework['handle_all_throwables'] = true;
             $framework['session'] += ['cookie_secure' => 'auto', 'cookie_samesite' => 'lax'];
         }
+        if (Kernel::VERSION_ID >= 70300) {
+            $framework['property_info'] = ['with_constructor_extractor' => false];
+        }
         $container->extension('framework', $framework);
 
         $security = [

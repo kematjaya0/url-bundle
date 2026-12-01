@@ -91,6 +91,30 @@ class UrlExtensionTest extends TestCase
         $this->assertSame('<button type="submit" class="btn"> Save</button>', $html);
     }
 
+    public function testSubmitTagReturnsNullWhenRouteIsDenied(): void
+    {
+        $this->storage->setAccess('item_save', false);
+
+        $this->assertNull($this->createExtension()->submitTag('item_save'));
+    }
+
+    public function testGrantedsRequireObjectKey(): void
+    {
+        $this->expectExceptionMessage("granted key 'object' is required");
+
+        $this->createExtension()->submitTag('item_save', [], ['action' => 'update']);
+    }
+
+    public function testDeleteTagReturnsNullWhenRouteIsDenied(): void
+    {
+        $this->storage->setAccess('item_delete', false);
+        $tokenManager = $this->createMock(CsrfTokenManagerInterface::class);
+        $translator = $this->createMock(TranslatorInterface::class);
+        $extension = new DeleteExtension($translator, $tokenManager, $this->authorizationChecker, $this->createUrlGenerator(), $this->storage);
+
+        $this->assertNull($extension->deleteTag('delete1', 'item_delete'));
+    }
+
     public function testDeleteTagContainsMethodAndToken(): void
     {
         $tokenManager = $this->createMock(CsrfTokenManagerInterface::class);

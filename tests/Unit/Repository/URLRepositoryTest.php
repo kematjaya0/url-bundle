@@ -46,6 +46,37 @@ class URLRepositoryTest extends TestCase
         $this->assertSame(['item' => ['item_index' => true]], $repository->findAll('ROLE_A'));
     }
 
+    public function testFilteringDoesNotIncludeNestedGroupRoutes(): void
+    {
+        $repository = new ExposedURLRepository(new ArrayRoutingSource());
+        $routers = [
+            'item_index' => [],
+            'item_edit' => [],
+            'item_child_index' => [],
+            'item_child_edit' => [],
+        ];
+
+        $this->assertSame([
+            'item_index' => [],
+            'item_edit' => [],
+        ], $repository->filteringRoutes('item_index', $routers, [
+            'item_index' => [],
+            'item_child_index' => [],
+        ]));
+    }
+
+    public function testFindContainingOthersSelectsGroupsWithIndexRoute(): void
+    {
+        $repository = new ExposedURLRepository(new ArrayRoutingSource());
+
+        $this->assertSame([
+            'item' => ['item_index' => true],
+        ], $repository->containingRoutes([
+            'item' => ['item_index' => true],
+            'other' => ['other_edit' => true],
+        ]));
+    }
+
     public function testSaveDumpsRoutes(): void
     {
         $source = new ArrayRoutingSource();
@@ -53,5 +84,18 @@ class URLRepositoryTest extends TestCase
         (new URLRepository($source))->save(['item_index' => ['ROLE_A']]);
 
         $this->assertSame(['item_index' => ['ROLE_A']], $source->getAll());
+    }
+}
+
+final class ExposedURLRepository extends URLRepository
+{
+    public function filteringRoutes(string $key, array $routers, array $groups): array
+    {
+        return $this->filtering($key, $routers, $groups);
+    }
+
+    public function containingRoutes(array $routers): array
+    {
+        return $this->findContainingOthers($routers);
     }
 }

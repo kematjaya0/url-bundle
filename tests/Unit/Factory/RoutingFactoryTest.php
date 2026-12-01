@@ -100,6 +100,27 @@ class RoutingFactoryTest extends TestCase
     /**
      * A route saved without roles in url.yaml ("route: ~") is parsed as null.
      */
+    public function testUnmatchedBasePathBuildsNoRoutes(): void
+    {
+        $routes = $this->createFactory([], [], '/missing')->build();
+
+        $this->assertCount(0, $routes);
+    }
+
+    public function testNullBasePathMarksAllRoutesUnavailable(): void
+    {
+        $factory = $this->createFactory([], [], '/admin');
+        $reflection = new \ReflectionProperty(\Kematjaya\URLBundle\Factory\AbstractRoutingFactory::class, 'basePath');
+        $reflection->setValue($factory, null);
+
+        $this->assertSame([
+            'homepage' => false,
+            'admin_item_index' => false,
+            'admin_item_edit' => false,
+            'admin_item_print' => false,
+        ], $factory->build()->toArray());
+    }
+
     public function testRouteWithoutRolesIsDenied(): void
     {
         $this->login(new InMemoryUser('budi', null, ['ROLE_A']));
